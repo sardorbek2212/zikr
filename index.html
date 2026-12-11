@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b52">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Зикрларим</title>
+<style>
+:root{--green:#176b52;--green2:#e8f4ee;--ink:#20312b;--muted:#718078;--line:#e5ece8;--bg:#f5f8f6;--card:#fff;--field:#fff;--bar:#edf2ef;--fill:#37a77b;--btn:#f5f6f5;--btnink:#78827d}
+@media(prefers-color-scheme:dark){:root{--green:#4cc79a;--green2:#1c3a2f;--ink:#e3ede8;--muted:#8fa299;--line:#26362f;--bg:#0f1a16;--card:#16251f;--field:#0f1a16;--bar:#243630;--fill:#3fb68a;--btn:#22332c;--btnink:#9bb0a6}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:620px;margin:auto;padding:22px 16px 44px}
+header{background:linear-gradient(135deg,#145b47,#238363);color:#fff;padding:25px 22px;border-radius:22px;margin-bottom:18px}
+h1{font-size:27px;margin:0 0 5px}header p{margin:0;color:#e1f2e9;font-size:14px}
+.date{font-size:13px;margin-top:17px;color:#d4eee1}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:22px;color:var(--green)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 13px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:16px;background:var(--field);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 110px;gap:10px}
+button{border:0;border-radius:12px;padding:12px 15px;font-size:15px;font-weight:650;cursor:pointer;font-family:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #37a77b;outline-offset:2px}
+.primary{background:var(--green);color:#fff;width:100%;margin-top:13px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.chip{background:var(--green2);color:var(--green);padding:7px 11px;font-size:13px;border-radius:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:11px 0}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font-weight:700;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.target{font-size:12px;color:var(--muted);white-space:nowrap}
+.count{font-size:25px;font-weight:750;color:var(--green);margin:10px 0 7px}
+.count span{font-size:14px;color:var(--muted);font-weight:500}
+.track{height:8px;background:var(--bar);border-radius:20px;overflow:hidden}
+.fill{height:100%;background:var(--fill);border-radius:20px;transition:width .2s}
+.actions{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.actions button{padding:9px 12px;font-size:14px}
+.plus{background:var(--green);color:#fff;flex:1}
+.big{background:var(--green2);color:var(--green)}
+.done{background:var(--green2);color:var(--green)}
+.done.active{background:var(--bar)}
+.remove{background:var(--btn);color:var(--btnink)}
+.empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:14px}
+.week{display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:6px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11px;color:var(--muted)}
+.bar{width:100%;max-width:34px;background:var(--fill);border-radius:7px 7px 3px 3px;min-height:3px;opacity:.85}
+.day.today .bar{opacity:1;outline:2px solid var(--green);outline-offset:1px}
+.day b{font-weight:600;color:var(--ink);font-size:11px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 2px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{flex:1}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+#focus{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;padding:20px 16px;padding-bottom:max(20px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#focus.on{display:flex}
+#focus .fname{text-align:center;font-weight:700;font-size:22px;white-space:pre-wrap;overflow-wrap:anywhere}
+#tap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:28px;margin:16px 0;background:var(--green2);border:0;color:var(--green);width:100%;cursor:pointer}
+#tap:active{transform:scale(.99)}
+#fnum{font-size:min(34vw,170px);font-weight:800;line-height:1}
+#ftarget{font-size:20px;color:var(--muted);margin-top:8px}
+#focus .track{margin:0 4px 14px}
+#focus .bottom{display:flex;gap:10px}#focus .bottom button{flex:1}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#20312b;color:#fff;padding:11px 14px;border-radius:13px;font-size:14px;display:none;gap:14px;align-items:center;z-index:20;max-width:92vw}
+#toast.on{display:flex}#toast button{background:none;color:#8de0bd;padding:0;font-size:14px}
+.ar{font-family:"Amiri","Noto Naskh Arabic","Scheherazade New","Traditional Arabic",serif;font-size:26px;direction:rtl;text-align:right;margin:8px 0 0;line-height:1.7;color:var(--green)}
+#far{text-align:center;font-size:36px;margin:4px 0 0}
+.edit input{margin-bottom:4px}.edit .actions{margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🤲 Зикрларим</h1>
+  <p>Ҳар куни зикрларингизни хотиржам адо этинг</p>
+  <div class="date" id="today"></div>
+</header>
+<div class="summary">
+  <div class="stat"><small>Бугун айтилгани</small><strong id="total">0</strong></div>
+  <div class="stat"><small>Бажарилгани</small><strong id="completed">0</strong></div>
+  <div class="stat"><small>Кетма-кет кун</small><strong id="streak">0</strong></div>
+</div>
+
+<section class="panel">
+  <h2>Охирги 7 кун</h2>
+  <div class="week" id="week"></div>
+</section>
+
+<section class="panel">
+  <h2>＋ Янги зикр қўшиш</h2>
+  <div class="chips" id="chips" aria-label="Тайёр зикрлар"></div>
+  <label for="zikrName">Зикр номи</label>
+  <input id="zikrName" placeholder="Масалан: Субҳаналлоҳ" maxlength="120">
+  <label for="zikrAr">Арабча ёзилиши (ихтиёрий)</label>
+  <input id="zikrAr" dir="rtl" lang="ar" maxlength="200" placeholder="سُبْحَانَ اللّٰهِ">
+  <div class="row">
+    <div><label for="zikrTarget">Неча марта?</label><input id="zikrTarget" type="number" min="1" max="1000000" value="100"></div>
+    <div style="display:flex;align-items:end"><button class="primary" id="addBtn" style="margin:0">Қўшиш</button></div>
+  </div>
+  <div class="note">Тайёр зикрни босинг, у майдонларга тушади. Ҳар янги кунда саноқ нолдан бошланади, лекин кунлар тарихи сақланади.</div>
+</section>
+
+<section>
+  <h2 style="margin:4px 2px 8px">Бугунги зикрлар</h2>
+  <div id="list"></div>
+</section>
+
+<section class="panel">
+  <h2>Нусха ва тиклаш</h2>
+  <div class="tools">
+    <button class="remove" id="exportBtn">Нусха олиш</button>
+    <button class="remove" id="importBtn">Тиклаш</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="note">Браузер тозаланса маълумотлар йўқолади. Вақти-вақти билан нусха олиб туринг.</div>
+</section>
+<footer>Маълумотлар шу қурилмадаги браузерда сақланади.</footer>
+</div>
+
+<div id="focus" role="dialog" aria-modal="true" aria-label="Катта ҳисоблагич">
+  <div class="fname" id="fname"></div>
+  <div class="ar" id="far" lang="ar"></div>
+  <button id="tap" aria-label="Бир марта қўшиш">
+    <div id="fnum">0</div><div id="ftarget"></div>
+  </button>
+  <div class="track"><div class="fill" id="ffill"></div></div>
+  <div class="bottom">
+    <button class="remove" id="fminus" aria-label="Бирга камайтириш">−1</button>
+    <button class="done" id="fclose">Ёпиш</button>
+  </div>
+</div>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn"></button></div>
+
+<script>
+const KEY='zikrlarim_v2', OLD='zikrlarim_v1';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dateKey=()=>keyOf(new Date());
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const WD=['Якшанба','Душанба','Сешанба','Чоршанба','Пайшанба','Жума','Шанба'];
+const WS=['Як','Ду','Се','Чо','Па','Жу','Ша'];
+const MN=['январ','феврал','март','апрел','май','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+const dateLabel=()=>{const d=new Date();return WD[d.getDay()]+', '+d.getDate()+' '+MN[d.getMonth()]+' '+d.getFullYear()};
+const TEMPLATES=[['Субҳаналлоҳ',33,'سُبْحَانَ اللّٰهِ'],['Алҳамдулиллаҳ',33,'الْحَمْدُ لِلّٰهِ'],['Аллоҳу акбар',34,'اللّٰهُ أَكْبَرُ'],['Астағфируллоҳ',100,'أَسْتَغْفِرُ اللّٰهَ'],['Лаа илаҳа иллаллоҳ',100,'لَا إِلٰهَ إِلَّا اللّٰهُ'],['Салавот',100,'اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ']];
+const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random();
+
+let data={items:[],day:dateKey(),history:{}};
+let canSave=true;
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);
+    if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.items)){data={items:p.items,day:p.day||dateKey(),history:p.history||{}};data.items.forEach(x=>{x.id=String(x.id)})}}
+  }catch(e){canSave=false;}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data))}
+  catch(e){if(canSave){canSave=false;toast('Сақлаб бўлмади: браузер хотираси ёпиқ ёки тўлган.')}}
+}
+function snapshot(){
+  const total=data.items.reduce((s,x)=>s+x.count,0);
+  const completed=data.items.filter(x=>x.done||x.count>=x.target).length;
+  if(total>0||data.history[data.day])data.history[data.day]={total,completed};
+}
+function rollover(){
+  if(data.day!==dateKey()){snapshot();data.day=dateKey();data.items.forEach(x=>{x.count=0;x.done=false});save()}
+}
+function streak(){
+  const d=new Date();
+  const has=dt=>{const h=data.history[keyOf(dt)];return h&&h.total>0};
+  if(!has(d))d.setDate(d.getDate()-1);
+  let n=0;while(has(d)){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+
+let toastTimer,toastAct;
+function toast(msg,label,act){
+  $('toastMsg').textContent=msg;$('toastBtn').textContent=label||'';$('toastBtn').style.display=label?'':'none';
+  toastAct=act;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),label?6000:4000);
+}
+$('toastBtn').onclick=()=>{const a=toastAct;$('toast').classList.remove('on');if(a)a()};
+
+function add(){
+  const name=$('zikrName').value.trim(), ar=$('zikrAr').value.trim(), target=Number($('zikrTarget').value);
+  if(!name){$('zikrName').focus();return}
+  if(!Number.isInteger(target)||target<1){$('zikrTarget').focus();return}
+  data.items.push({id:uid(),name,ar,target,count:0,done:false});save();
+  $('zikrName').value='';$('zikrAr').value='';$('zikrTarget').value='100';render();
+}
+function buzz(){if(navigator.vibrate)navigator.vibrate(35)}
+function change(id,delta){
+  const x=data.items.find(i=>i.id===id);if(!x)return;
+  x.count=Math.max(0,Math.min(x.target,x.count+delta));x.done=x.count>=x.target;snapshot();save();render();
+}
+function toggle(id){
+  const x=data.items.find(i=>i.id===id);if(!x)return;
+  if(x.done){
+    // Қайта босилса, санаш ўчмайди: фақат "бажарилди" белгиси олинади
+    x.done=false;if(x.count>=x.target)x.count=x.target-1;
+  }else{x.done=true;x.count=x.target}
+  snapshot();save();render();
+}
+function removeItem(id){
+  const idx=data.items.findIndex(i=>i.id===id);if(idx<0)return;
+  const [removed]=data.items.splice(idx,1);save();render();
+  toast('Зикр ўчирилди','Қайтариш',()=>{data.items.splice(Math.min(idx,data.items.length),0,removed);snapshot();save();render()});
+}
+let editingId=null;
+function editItem(id){editingId=id;render()}
+function saveEdit(id,n,a,t){
+  const x=data.items.find(i=>i.id===id);if(!x)return;
+  const target=Number(t);
+  if(!n.trim()||!Number.isInteger(target)||target<1){toast('Номи бўш ёки сон нотўғри');return}
+  x.name=n.trim();x.ar=a.trim();x.target=target;x.count=Math.min(x.count,target);x.done=x.count>=target;editingId=null;snapshot();save();render();
+}
+
+function renderWeek(){
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const vals=days.map(d=>{const k=keyOf(d);return k===data.day?data.items.reduce((s,x)=>s+x.count,0):((data.history[k]||{}).total||0)});
+  const max=Math.max(1,...vals);
+  $('week').innerHTML='';
+  days.forEach((d,i)=>{
+    const c=document.createElement('div');c.className='day'+(i===6?' today':'');
+    const v=document.createElement('b');v.textContent=vals[i]?fmt(vals[i]):'';
+    const b=document.createElement('div');b.className='bar';b.style.height=(vals[i]/max*78)+'%';
+    const l=document.createElement('span');l.textContent=WS[d.getDay()];
+    c.append(v,b,l);$('week').append(c);
+  });
+}
+
+function render(){
+  rollover();$('today').textContent=dateLabel();
+  snapshot();
+  $('total').textContent=fmt(data.items.reduce((s,x)=>s+x.count,0));
+  $('completed').textContent=data.items.filter(x=>x.done||x.count>=x.target).length;
+  $('streak').textContent=streak();
+  renderWeek();
+  const list=$('list');list.innerHTML='';
+  if(!data.items.length){list.innerHTML='<div class="panel empty">Ҳали зикр қўшилмаган.<br>Юқоридаги тайёр зикрлардан бирини танланг.</div>';updateFocus();return}
+  data.items.forEach(x=>{
+    if(x.id===editingId){
+      const c=document.createElement('article');c.className='card edit';
+      const f=(lbl,val,type)=>{const l=document.createElement('label');l.textContent=lbl;const i=document.createElement('input');if(type)i.type=type;i.value=val;c.append(l,i);return i};
+      const iN=f('Зикр номи',x.name),iA=f('Арабча ёзилиши',x.ar||''),iT=f('Неча марта?',x.target,'number');
+      iA.dir='rtl';iT.min=1;
+      const ac=document.createElement('div');ac.className='actions';
+      const sv=document.createElement('button');sv.className='plus';sv.textContent='Сақлаш';sv.onclick=()=>saveEdit(x.id,iN.value,iA.value,iT.value);
+      const cn=document.createElement('button');cn.className='remove';cn.textContent='Бекор қилиш';cn.onclick=()=>{editingId=null;render()};
+      ac.append(sv,cn);c.append(ac);list.append(c);return;
+    }
+    const pct=Math.min(100,Math.round(x.count/x.target*100));
+    const card=document.createElement('article');card.className='card';
+    const top=document.createElement('div');top.className='top';
+    const name=document.createElement('div');name.className='name';name.textContent=x.name;
+    const target=document.createElement('div');target.className='target';target.textContent='Мақсад: '+fmt(x.target);
+    top.append(name,target);
+    const count=document.createElement('div');count.className='count';count.textContent=fmt(x.count)+' ';
+    const span=document.createElement('span');span.textContent='/ '+fmt(x.target);count.append(span);
+    const track=document.createElement('div');track.className='track';
+    const fill=document.createElement('div');fill.className='fill';fill.style.width=pct+'%';track.append(fill);
+    const actions=document.createElement('div');actions.className='actions';
+    const mk=(cls,text,fn,label)=>{const b=document.createElement('button');b.className=cls;b.textContent=text;b.onclick=fn;if(label)b.setAttribute('aria-label',label);return b};
+    const plus=mk('plus',x.count>=x.target?'Бажарилди ✓':'+1 зикр',()=>{change(x.id,1);buzz()});
+    plus.disabled=x.count>=x.target;plus.style.opacity=plus.disabled?'.65':'1';
+    actions.append(
+      plus,
+      mk('remove','−1',()=>change(x.id,-1),'Бирга камайтириш'),
+      mk('big','Катта',()=>openFocus(x.id),'Катта ҳисоблагични очиш'),
+      mk('done'+(x.done?' active':''),x.done?'✓ Бажарилди':'Белгилаш',()=>toggle(x.id)),
+      mk('remove','Таҳрир',()=>editItem(x.id),'Зикрни таҳрирлаш'),
+      mk('remove','Ўчириш',()=>removeItem(x.id),'Зикрни ўчириш')
+    );
+    card.append(top);if(x.ar){const ar=document.createElement('div');ar.className='ar';ar.lang='ar';ar.textContent=x.ar;card.append(ar)}card.append(count,track,actions);list.append(card);
+  });
+  updateFocus();
+}
+
+/* Катта ҳисоблагич */
+let focusId=null;
+function openFocus(id){focusId=id;$('focus').classList.add('on');document.body.style.overflow='hidden';updateFocus();$('tap').focus()}
+function closeFocus(){focusId=null;$('focus').classList.remove('on');document.body.style.overflow='';render()}
+function updateFocus(){
+  if(!focusId)return;
+  const x=data.items.find(i=>i.id===focusId);if(!x){closeFocus();return}
+  $('fname').textContent=x.name;$('far').textContent=x.ar||'';$('fnum').textContent=fmt(x.count);
+  $('ftarget').textContent=x.count>=x.target?'Бажарилди ✓':'/ '+fmt(x.target);
+  $('ffill').style.width=Math.min(100,x.count/x.target*100)+'%';
+}
+$('tap').onclick=()=>{const x=data.items.find(i=>i.id===focusId);if(!x||x.count>=x.target){buzz();return}x.count++;x.done=x.count>=x.target;snapshot();save();buzz();updateFocus()};
+$('fminus').onclick=()=>{const x=data.items.find(i=>i.id===focusId);if(!x)return;x.count=Math.max(0,x.count-1);x.done=x.count>=x.target;snapshot();save();updateFocus()};
+$('fclose').onclick=closeFocus;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&focusId)closeFocus()});
+
+/* Тайёр зикрлар */
+TEMPLATES.forEach(([n,t,a])=>{
+  const b=document.createElement('button');b.className='chip';b.textContent=n+' · '+t;
+  b.onclick=()=>{$('zikrName').value=n;$('zikrTarget').value=t;$('zikrAr').value=a;$('zikrName').focus()};
+  $('chips').append(b);
+});
+
+/* Нусха олиш ва тиклаш */
+$('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zikrlarim-'+dateKey()+'.json';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const p=JSON.parse(r.result);
+      if(!p||!Array.isArray(p.items))throw 0;
+      const next={items:p.items.map(x=>({id:String(x.id||uid()),name:String(x.name||''),ar:String(x.ar||''),target:Math.max(1,Number(x.target)||1),count:Math.max(0,Number(x.count)||0),done:!!x.done})),day:p.day||dateKey(),history:p.history||{}};
+      toast('Нусхадаги маълумотлар жорийсини алмаштиради','Алмаштириш',()=>{data=next;save();render();toast('Маълумотлар тикланди')});
+    }catch(err){toast('Файл нотўғри форматда')}
+  };
+  r.readAsText(f);e.target.value='';
+};
+
+$('addBtn').addEventListener('click',add);
+$('zikrName').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+$('zikrTarget').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+load();render();
+setInterval(()=>{if(data.day!==dateKey())render()},30000);
+</script>
+</body>
+</html>
